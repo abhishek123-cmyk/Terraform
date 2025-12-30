@@ -1,0 +1,124 @@
+I deploy containerized microservices using AWS Lambda with container images as part of a serverless architecture, containerization, and AWS services integration. these are my  key requirements included:
+
+- Infrastructure as Code implementation using Terraform
+
+- Container-based Lambda functions
+
+- ECR repository for container image storage
+
+- API Gateway integration for Lambda function triggers
+
+
+Investigation and Implementation
+
+-----------------------
+Environment Setup
+
+ I manually created ec2 instance over the Aws
+
+i  utilized existing EC2 instance with Terraform and Docker installed.
+
+ then i created `lambda-container-project/` directory containing:
+
+1. main.tf: Complete Terraform configuration with ECR, Lambda, IAM roles, and API Gateway
+
+2. Dockerfile: Optimized for Lambda using public.ecr.aws/lambda/python:3.10 base image
+
+3. app.py: Python handler function returning "Hello World" response
+
+Implementation:
+
+To implement the above , i followed the below steps:
+
+Step 1: Infrastructure Provisioning
+
+- Created project directory structure on EC2 instance
+
+- Developed Terraform configuration (main.tf) including:
+- AWS provider configuration for us-east-1 region
+- ECR repository resource for container storage
+- IAM execution role with proper Lambda service trust policy
+- Lambda function resource with container image configuration
+- API Gateway HTTP API with integration and routing
+- Lambda permissions for API Gateway invocation
+
+- Executed terraform init, terraform plan, and terraform apply commands
+
+Step 2: Container Development
+
+- Created optimized Dockerfile:
+
+```
+FROM public.ecr.aws/lambda/python:3.10
+COPY app.py ${LAMBDA_TASK_ROOT}
+CMD ["app.handler"]
+```
+
+- Developed Python application (app.py):
+
+```
+def handler(event, context):
+return {
+"statusCode": 200,
+"body": "Hello World"
+}
+```
+
+
+Step 3: Container Deployment
+
+1. Authenticated Docker with ECR using AWS CLI credentials
+
+2. Built Docker image locally on EC2 instance
+
+3. Tagged image with ECR repository URL format
+
+4. Pushed container image to ECR repository
+
+5. Updated Lambda function to use latest container image
+
+6. Verified deployment through API Gateway endpoint testing
+
+After that, i executed the deployment commands as below:
+1. ECR Authentication
+```aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin $ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com
+```
+
+2. Container Build and Push
+`docker build -t hello-world-lambda .`
+
+`docker tag hello-world-lambda:latest $ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com/hello-world-lambda:latest`
+
+`docker push $ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com/hello-world-lambda:latest`
+
+In order to test the above, i:
+
+- Confirmed successful API Gateway endpoint creation
+- Tested Lambda function invocation returning "Hello World" response
+- Configured your Lambda function within a VPC
+- Validated complete serverless container deployment workflow
+
+
+For future references, please refer to [2] on how to configure your Lambda function within a VPC, [3] on how to create container images in Lambda, [4] on how to give internet access to your Lambda function in a VPC. Additionally, as discussed on the call, this third party guide [5] shows how to use Terraform with Lambda.
+
+I trust this summary is helpful for your reference. It was a pleasure assisting you.
+
+Should you need any clarification or have additional questions, please don't hesitate to contact me.
+
+Best wishes for the rest of your day!
+
+
+References:
+
+
+
+[2]: Giving Lambda functions access to resources in an Amazon VPC : https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html
+
+[3]: Create a Lambda function using a container image : https://docs.aws.amazon.com/lambda/latest/dg/images-create.html
+
+[4]: How do I give internet access to a Lambda function that's connected to Amazon VPC? : https://repost.aws/knowledge-center/internet-access-lambda-function
+
+[5]: Step-by-Step Guide to AWS Lambda with Terraform : https://www.movestax.com/post/step-by-step-guide-to-aws-lambda-with-terraform
+
+
+i taken reference from the url and i am attaching all the screenshot which i had taken during my lab-use-cse-5
